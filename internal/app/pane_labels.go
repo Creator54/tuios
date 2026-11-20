@@ -1,8 +1,10 @@
 package app
 
 import (
+	"cmp"
 	"fmt"
 	"image"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -63,7 +65,7 @@ func (m *OS) paneLabelKeys() string {
 func (m *OS) OpenPaneLabels() {
 	m.ClosePaneLabels()
 	m.CloseHints()
-	windows := m.paneLabelWindows()
+	windows := m.NumberedPanes()
 	labels := hints.KeyLabels(len(windows), m.paneLabelKeys())
 	state := &paneLabelsState{workspace: m.CurrentWorkspace, layout: m.paneLabelsLayout()}
 	for i, w := range windows {
@@ -109,7 +111,8 @@ func (m *OS) paneLabelListOn(s *paneLabelsState) string {
 	return ""
 }
 
-func (m *OS) paneLabelWindows() []*terminal.Window {
+// NumberedPanes returns panes in select_window_N order (reading order when tiled).
+func (m *OS) NumberedPanes() []*terminal.Window {
 	var out []*terminal.Window
 	for _, w := range m.Windows {
 		if w == nil || w.Workspace != m.CurrentWorkspace {
@@ -120,9 +123,22 @@ func (m *OS) paneLabelWindows() []*terminal.Window {
 		}
 		out = append(out, w)
 	}
+	if m.AutoTiling {
+		slices.SortStableFunc(out, func(a, b *terminal.Window) int {
+			ax, ay := layoutCorner(a)
+			bx, by := layoutCorner(b)
+			return cmp.Or(cmp.Compare(ay, by), cmp.Compare(ax, bx))
+		})
+	}
 	return out
 }
 
+func layoutCorner(w *terminal.Window) (x, y int) {
+	if w.Zoomed {
+		return w.PreZoomX, w.PreZoomY
+	}
+	return w.X, w.Y
+}
 func (m *OS) paneLabelVisible(w *terminal.Window) image.Rectangle {
 	return paneLabelRect(w).Intersect(m.hintsRegion())
 }

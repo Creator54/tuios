@@ -6,20 +6,11 @@ import (
 )
 
 func selectWindowByIndex(num int, o *app.OS) {
-	count := 0
-	for i, win := range o.Windows {
-		if win.Workspace != o.CurrentWorkspace {
-			continue
-		}
-		if o.AutoTiling && win.Minimized {
-			continue
-		}
-		count++
-		if count == num {
-			o.FocusWindow(i)
-			return
-		}
+	panes := o.NumberedPanes()
+	if num < 1 || num > len(panes) {
+		return
 	}
+	o.FocusWindow(o.WindowIndex(panes[num-1]))
 }
 
 func handleLeftKey(msg tea.KeyPressMsg, o *app.OS) (*app.OS, tea.Cmd) {
