@@ -58,6 +58,7 @@ type Screen struct {
 	output    Output
 	graphemes bool
 	sideways  bool
+	noScroll  bool
 }
 
 // Output says how the bytes reach the terminal, which decides how the diff
@@ -316,7 +317,7 @@ func (s *Screen) diff(buf *cell.Buffer) {
 	if changed == 0 {
 		return
 	}
-	if s.sideways {
+	if s.sideways || s.noScroll {
 		s.cf.enc.Caps &^= cell.CapScroll
 	} else {
 		s.cf.enc.Caps = encoderCaps(s.environ, s.output, s.profile)
@@ -347,6 +348,11 @@ func (s *Screen) ForgetFrame() bool {
 	}
 	s.passed = nil
 	return true
+}
+
+// SetNoScroll stops the diff from scrolling the terminal while images are shown.
+func (s *Screen) SetNoScroll(v bool) {
+	s.noScroll = v
 }
 
 // DiffedRows is how many rows the last diff found changed and passed to the

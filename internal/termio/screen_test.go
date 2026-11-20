@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"math/rand"
+	"regexp"
 	"sync"
 	"testing"
 
@@ -216,3 +217,43 @@ func TestScreenStepsColoursDown(t *testing.T) {
 		})
 	}
 }
+
+// While the host shows images, the diff must not scroll it: the host scrolls
+// its images with the text, so another pane's image would move. Rows that
+// moved up are drawn again instead.
+func TestNoScrollDiffNeverScrollsTheHost(t *testing.T) {
+	const w, h = 40, 12
+	for _, noScroll := range []bool{false, true} {
+		s := New(io.Discard, []string{"TERM=xterm-256color"}, colorprofile.TrueColor, Output{Raw: true})
+		s.start()
+		s.SetNoScroll(noScroll)
+		term := vt.NewEmulator(w, h)
+		scrolled := false
+		for frame := range 20 {
+			sb := uv.NewScreenBuffer(w, h)
+			// A fixed first row, as a pane's border is, makes the diff scroll
+			// a region rather than the whole screen, as it does in tuios.
+			uv.NewStyledString("border").Draw(sb, uv.Rect(0, 0, w, 1))
+			for y := 1; y < h; y++ {
+				uv.NewStyledString(fmt.Sprintf("line %d", frame+y)).Draw(sb, uv.Rect(0, y, w, 1))
+			}
+			s.diff(sb.Buffer)
+			out := s.body.Bytes()
+			if frame > 0 && scrollRegion.Match(out) {
+				scrolled = true
+			}
+			_, _ = term.Write(out)
+			s.body.Reset()
+			if got := term.CellAt(0, h-1); got == nil || got.Content != "l" {
+				t.Fatalf("noScroll=%v frame %d: the last row does not show the frame", noScroll, frame)
+			}
+		}
+		if scrolled == noScroll {
+			t.Errorf("noScroll=%v: the diff scrolled the host: %v", noScroll, scrolled)
+		}
+	}
+}
+
+// scrollRegion is how the diff scrolls part of the host: a scroll region, a
+// scroll, or a line inserted or deleted.
+var scrollRegion = regexp.MustCompile(`\x1b\[\d*;\d*r|\x1b\[\d*[ST]|\x1b[DM]|\x1b\[\d*[LM]`)

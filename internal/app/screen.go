@@ -52,6 +52,7 @@ func (m *OS) screenFrame() viewContent {
 		}
 		return frame
 	})
+	m.screen.SetNoScroll(m.KittyPassthrough != nil && m.KittyPassthrough.HasPlacements())
 	changed := false
 	if canvas != nil {
 		rows := m.frameRows
