@@ -1527,6 +1527,7 @@ type OS struct {
 	startupApplied bool
 
 	pendingStartTerminalMode bool
+	defaultWindowPending     bool
 	pip                      pipState
 	railPaneView             railPaneState
 	// PiPPressed says the button that is down was pressed on the

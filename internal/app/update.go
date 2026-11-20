@@ -2095,6 +2095,9 @@ func (m *OS) handleMsg(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 				m.LogError("Failed to apply state sync: %v", err)
 			} else {
 				m.maybeEnterPendingTerminalMode()
+				if len(m.Windows) > 0 {
+					m.defaultWindowPending = false
+				}
 				m.syncScratchView()
 				m.maybeFocusScratch()
 				m.leaveEmptyScratchView()

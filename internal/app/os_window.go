@@ -708,12 +708,20 @@ func (m *OS) applyStartupPreferences() {
 	opened := s.OpenDefaultWindow && len(m.Windows) == 0
 	if opened {
 		m.AddWindow("")
+		m.defaultWindowPending = m.daemonWindowIntent
 	}
 
 	if s.StartInTerminalMode && (opened || m.hasFocusedWindow()) {
 		m.pendingStartTerminalMode = true
 		m.maybeEnterPendingTerminalMode()
 	}
+}
+
+func (m *OS) windowOnItsWay() bool {
+	if m.daemonWindowIntent || m.defaultWindowPending {
+		return true
+	}
+	return !m.startupApplied && m.UserConfig != nil && m.UserConfig.Startup.OpenDefaultWindow
 }
 
 func (m *OS) hasFocusedWindow() bool {
