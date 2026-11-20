@@ -158,7 +158,7 @@ The defaults are the ones on Linux. Some defaults are different on macOS.
 | <a id="appearance.workspace_transition"></a>`appearance.workspace_transition` | string | empty | Old name of motion.workspace Deprecated: tuios moves it into motion.workspace on load. Set motion.workspace |
 | <a id="appearance.workspace_transition_ms"></a>`appearance.workspace_transition_ms` | int | empty | Old name of motion.workspace_ms Range: 0 to 1000. Deprecated: tuios moves it into motion.workspace_ms on load. Set motion.workspace_ms |
 | <a id="appearance.wrap_lists"></a>`appearance.wrap_lists` | bool | `true` | Up on a list's first row goes to its last, and down on the last goes to the first |
-| <a id="appearance.zen_mode"></a>`appearance.zen_mode` | string | `disabled` | When window borders are hidden: never, always, or while the mouse is idle Values: `disabled`, `always`, `mouse`. |
+| <a id="appearance.zen_mode"></a>`appearance.zen_mode` | string | `disabled` | When window borders are hidden: never, always, or while the mouse is idle. The focused pane keeps its frame; solo is always and also hides that frame while it is the only pane on screen Values: `disabled`, `always`, `mouse`, `solo`. |
 | <a id="appearance.zen_reveal_ms"></a>`appearance.zen_reveal_ms` | int | `2000` | Milliseconds the pointer sits still before zen mode (mouse) hides the borders again Range: 200 to 30000. |
 | <a id="appearance.zoom_animation"></a>`appearance.zoom_animation` | bool | empty | Old name of motion.zoom Deprecated: tuios moves it into motion.zoom on load. Set motion.zoom |
 | <a id="appearance.zoom_borderless"></a>`appearance.zoom_borderless` | bool | `false` | Show a zoomed pane on the whole pane region with no border or title bar. Zoom size and zoom max width do not apply. |

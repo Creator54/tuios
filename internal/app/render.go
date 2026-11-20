@@ -436,6 +436,8 @@ func (m *OS) zenBordersHidden(isFocused bool) bool {
 	switch m.Settings.ZenMode {
 	case config.ZenModeAlways:
 		return !isFocused
+	case config.ZenModeSolo:
+		return !isFocused || m.soleVisibleWindow()
 	case config.ZenModeMouse:
 		if m.pointerRecentlyMoved() {
 			return false
@@ -444,6 +446,18 @@ func (m *OS) zenBordersHidden(isFocused bool) bool {
 	default:
 		return false
 	}
+}
+
+func (m *OS) soleVisibleWindow() bool {
+	n := 0
+	for _, w := range m.Windows {
+		if w.Workspace == m.CurrentWorkspace && !w.Minimized {
+			if n++; n > 1 {
+				return false
+			}
+		}
+	}
+	return n == 1
 }
 
 func (m *OS) pointerRecentlyMoved() bool {

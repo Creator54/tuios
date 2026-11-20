@@ -588,7 +588,7 @@ type AppearanceConfig struct {
 	FramePanels              bool                    `toml:"frame_panels"`                 // Frame overlay panels in the border style at every colour depth (default: false)
 	PaneOverlays             bool                    `toml:"pane_overlays"`                // Draw dialogs and panels like pane windows (default: false)
 	OverlayBorderColor       string                  `toml:"overlay_border_color"`         // Colour of every overlay frame; empty keeps the overlay's own, or the focused border under pane_overlays
-	ZenMode                  string                  `toml:"zen_mode"`                     // Zen mode: disabled, always, mouse (default: disabled)
+	ZenMode                  string                  `toml:"zen_mode"`                     // Zen mode: disabled, always, mouse, solo (default: disabled)
 	Links                    string                  `toml:"links"`                        // Links tuios acts on: off, marked, all (default: all)
 	LinkClick                string                  `toml:"link_click"`                   // The click that opens a link: both, ctrl, shift, off (default: both)
 	LinkHover                string                  `toml:"link_hover"`                   // The hover highlight: safe (skips a pane whose guest tracks the mouse) or always (default: safe)
@@ -887,10 +887,13 @@ const (
 	// ZenModeMouse hides window borders while the mouse is idle, revealing
 	// them while the pointer is moving or any mouse button is held.
 	ZenModeMouse = "mouse"
+	// ZenModeSolo is always, and also hides the focused window's frame while
+	// it is the only window on screen: one pane has nothing to tell apart.
+	ZenModeSolo = "solo"
 )
 
 // ZenModeModes lists the valid values for appearance.zen_mode.
-var ZenModeModes = []string{ZenModeDisabled, ZenModeAlways, ZenModeMouse}
+var ZenModeModes = []string{ZenModeDisabled, ZenModeAlways, ZenModeMouse, ZenModeSolo}
 
 // Link policies. See AppearanceConfig.Links.
 //

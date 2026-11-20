@@ -824,12 +824,13 @@
     {
       "path": "appearance.zen_mode",
       "type": "string",
-      "description": "When window borders are hidden: never, always, or while the mouse is idle",
+      "description": "When window borders are hidden: never, always, or while the mouse is idle. The focused pane keeps its frame; solo is always and also hides that frame while it is the only pane on screen",
       "default": "disabled",
       "accepted": [
         "disabled",
         "always",
-        "mouse"
+        "mouse",
+        "solo"
       ]
     },
     {

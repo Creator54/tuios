@@ -203,7 +203,7 @@ var optionSpecs = []Option{
 	},
 	{
 		Path: "appearance.zen_mode", Type: OptionString, Section: "appearance",
-		Description: "When window borders are hidden: never, always, or while the mouse is idle",
+		Description: "When window borders are hidden: never, always, or while the mouse is idle. The focused pane keeps its frame; solo is always and also hides that frame while it is the only pane on screen",
 		Accepted:    ZenModeModes,
 	},
 	{
