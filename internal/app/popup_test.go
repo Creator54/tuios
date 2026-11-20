@@ -182,3 +182,29 @@ func TestPopupScrimNeedsTheCanvas(t *testing.T) {
 		t.Fatal("the dimmed fullscreen popup skipped the dock's scrim")
 	}
 }
+
+// TestAPopupOverAWindowTakesItsBox puts a popup on the box of the window it
+// covers, follows that box on a retile, and centres it when the window is not
+// on screen.
+func TestAPopupOverAWindowTakesItsBox(t *testing.T) {
+	m, popup := popupOS(t, "", "")
+	tiled := m.Windows[0]
+	popup.PopupOver = tiled.ID
+	m.tileAllWindows()
+	if popup.X != tiled.X || popup.Y != tiled.Y || popup.Width != tiled.Width || popup.Height != tiled.Height {
+		t.Errorf("the popup is at %d,%d %dx%d, want the covered window's %d,%d %dx%d",
+			popup.X, popup.Y, popup.Width, popup.Height, tiled.X, tiled.Y, tiled.Width, tiled.Height)
+	}
+
+	m.Width, m.Height = 60, 20
+	m.tileAllWindows()
+	if popup.Width != tiled.Width || popup.Height != tiled.Height {
+		t.Errorf("after a resize the popup is %dx%d, the covered window %dx%d", popup.Width, popup.Height, tiled.Width, tiled.Height)
+	}
+
+	tiled.Workspace = 2
+	m.tileAllWindows()
+	if popup.Width != 48 { // 80% of 60
+		t.Errorf("over a window on another workspace the popup is %d columns, want the centred 48", popup.Width)
+	}
+}

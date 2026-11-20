@@ -171,6 +171,7 @@ func carryDaemonOwned(w, cw *WindowState, held, sessionHasWindows bool) {
 		if !cw.Scratch || w.PopupHeight == "" {
 			w.PopupHeight = cw.PopupHeight
 		}
+		w.PopupOver = cw.PopupOver
 	}
 	w.AgentKind, w.AgentSessionID, w.AgentSessionHarness, w.AgentFlags = cw.AgentKind, cw.AgentSessionID, cw.AgentSessionHarness, cw.AgentFlags
 	w.AgentState, w.AgentMessage, w.AgentHarness, w.AgentStateAt = cw.AgentState, cw.AgentMessage, cw.AgentHarness, cw.AgentStateAt

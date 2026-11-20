@@ -2115,6 +2115,7 @@ tuios popup [flags] -- <command> [args...]
 
 Neither size flag has a short form: `-w` selects a window everywhere else, and
 `-h` is help.
+- `--over <window>`: Cover this window (name or ID) exactly, in place of `--width` and `--height`. A client that does not show it centres the popup
 - `--name <name>`: Name for the popup
 - `--cwd <dir>`: Directory to run the command in
 - `--workspace <n>`: Workspace to open the popup on

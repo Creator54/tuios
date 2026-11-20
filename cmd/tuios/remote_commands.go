@@ -505,6 +505,7 @@ type popupOptions struct {
 	cwd       string
 	width     string
 	height    string
+	over      string
 	workspace int
 	command   []string
 	jsonOut   bool
@@ -533,6 +534,9 @@ func runPopup(o popupOptions) error {
 	}
 	if o.height != "" {
 		params["height"] = o.height
+	}
+	if o.over != "" {
+		params["over"] = o.over
 	}
 	if o.name != "" {
 		params["name"] = o.name

@@ -664,6 +664,7 @@ Run 'tuios list-options' to see every path.`,
 	var popupName string
 	var popupCwd string
 	var popupWorkspace int
+	var popupOver string
 	var popupJSON bool
 	var popupWait, popupCapture bool
 	var popupTimeout int
@@ -728,6 +729,7 @@ popup. Omit it to follow the config (default: 0); --dim 0 disables dimming.`,
 				cwd:       popupCwd,
 				width:     popupWidth,
 				height:    popupHeight,
+				over:      popupOver,
 				workspace: popupWorkspace,
 				command:   args,
 				jsonOut:   popupJSON,
@@ -743,6 +745,7 @@ popup. Omit it to follow the config (default: 0); --dim 0 disables dimming.`,
 	addSessionFlag(popupCmd, &popupSession)
 	popupCmd.Flags().StringVar(&popupWidth, "width", "", "Popup width in cells or percent (default: 80%)")
 	popupCmd.Flags().StringVar(&popupHeight, "height", "", "Popup height in cells or percent (default: 60%)")
+	popupCmd.Flags().StringVar(&popupOver, "over", "", "Cover this window (name or ID) exactly, in place of --width and --height")
 	popupCmd.Flags().IntVar(&popupDim, "dim", 0, "Dim the background by 0 to 90 percent (default: appearance.popup_dim; 0 disables)")
 	popupCmd.Flags().StringVar(&popupName, "name", "", "Name for the popup")
 	popupCmd.Flags().StringVar(&popupCwd, "cwd", "", "Directory to run the command in (default: the daemon's)")

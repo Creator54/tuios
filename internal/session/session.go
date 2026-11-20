@@ -362,6 +362,10 @@ type WindowState struct {
 	// PopupDefaultWidth or PopupDefaultHeight.
 	PopupWidth  string `json:"popup_width,omitempty"`
 	PopupHeight string `json:"popup_height,omitempty"`
+	// PopupOver is the id of a window the popup covers exactly, in place of
+	// the centred box PopupWidth and PopupHeight describe. A client that
+	// cannot see that window centres the popup as usual.
+	PopupOver string `json:"popup_over,omitempty"`
 	// PopupDim is daemon-owned: nil inherits the client's popup or modal dim;
 	// a present zero disables it. The struct pointer preserves zero over gob.
 	PopupDim *config.PopupDim `json:"popup_dim,omitempty"`

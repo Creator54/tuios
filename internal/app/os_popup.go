@@ -6,6 +6,15 @@ import (
 )
 
 func (m *OS) popupRect(w *terminal.Window) (x, y, width, height int) {
+	// A popup over a window takes that window's box, so it follows the window
+	// on every retile. A window this client does not show leaves it centred.
+	if w.PopupOver != "" {
+		for _, t := range m.Windows {
+			if t != nil && t != w && t.ID == w.PopupOver && !t.Minimized && t.Workspace == w.Workspace {
+				return t.X, t.Y, t.Width, t.Height
+			}
+		}
+	}
 	topMargin := m.PaneTop()
 	leftMargin := m.PaneLeft()
 	contentWidth := m.PaneWidth()

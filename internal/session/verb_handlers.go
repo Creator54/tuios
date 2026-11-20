@@ -524,6 +524,7 @@ func (d *Daemon) verbPopup(cs *connState, params json.RawMessage) (any, *verbErr
 		Cwd           string           `json:"cwd"`
 		Width         string           `json:"width"`
 		Height        string           `json:"height"`
+		Over          string           `json:"over"`
 		Dim           *config.PopupDim `json:"dim"`
 		Command       []string         `json:"command"`
 		Workspace     int              `json:"workspace"`
@@ -564,6 +565,17 @@ func (d *Daemon) verbPopup(cs *connState, params json.RawMessage) (any, *verbErr
 	}
 	if p.Dim != nil && (p.Dim.Percent < 0 || p.Dim.Percent > config.PopupDimMax) {
 		return nil, invalidParam("dim", "dim must be an integer from 0 to 90")
+	}
+	// The window is resolved once, to its id: a name or an index can come to
+	// mean another window, and the popup should keep covering this one.
+	var over WindowState
+	if p.Over != "" {
+		windows := sess.GetState().Windows
+		i, err := findWindowStateIndex(windows, p.Over)
+		if err != nil {
+			return nil, invalidParam("over", "no window "+echoName(p.Over)+" to cover: "+err.Error())
+		}
+		over = windows[i]
 	}
 	if p.Workspace < 0 {
 		return nil, invalidParam("workspace", "workspace is a workspace number, e.g. 2. Omit it for the current one")
@@ -625,6 +637,7 @@ func (d *Daemon) verbPopup(cs *connState, params json.RawMessage) (any, *verbErr
 		Popup:       true,
 		PopupWidth:  p.Width,
 		PopupHeight: p.Height,
+		PopupOver:   over.ID,
 		PopupDim:    p.Dim,
 		Scratch:     p.Scratch,
 		ScratchName: p.ScratchName,

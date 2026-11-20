@@ -189,6 +189,8 @@ type NewWindowOptions struct {
 	// See WindowState.PopupWidth. They mean nothing unless Popup is set.
 	PopupWidth  string
 	PopupHeight string
+	// PopupOver is the window the popup covers. See WindowState.PopupOver.
+	PopupOver string
 	// PopupDim is the optional daemon-owned dim override, including zero.
 	PopupDim *config.PopupDim
 	// Scratch marks the popup as the session's scratch terminal. See
@@ -296,6 +298,9 @@ func (s *Session) AddDaemonWindowWith(opts NewWindowOptions, onExit func(ptyID s
 	ptyHeight := max(height-2, 1)
 	if opts.Popup {
 		ptyWidth, ptyHeight = popupContentSize(width, height, s.LayoutReserve(), opts.PopupWidth, opts.PopupHeight)
+		if target, ok := findWindowState(s.GetState(), opts.PopupOver); ok && target.Width > 2 && target.Height > 2 {
+			ptyWidth, ptyHeight = target.Width-2, target.Height-2
+		}
 		width, height = ptyWidth+2, ptyHeight+2
 	} else if opts.Cols > 0 && opts.Rows > 0 {
 		ptyWidth, ptyHeight = min(opts.Cols, ptyWidth+2), min(opts.Rows, ptyHeight+2)
@@ -450,6 +455,7 @@ func (s *Session) AddDaemonWindowWith(opts NewWindowOptions, onExit func(ptyID s
 			IsFloating:  opts.Popup,
 			PopupWidth:  opts.PopupWidth,
 			PopupHeight: opts.PopupHeight,
+			PopupOver:   opts.PopupOver,
 			PopupDim:    opts.PopupDim,
 			Scratch:     scratch,
 			ScratchName: scratchName,

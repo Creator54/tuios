@@ -1284,6 +1284,7 @@ func buildVerbRegistry() map[string]verbEntry {
 				{Name: "command", Type: "[]string", Required: true},
 				{Name: "width", Type: "string", Default: PopupDefaultWidth},
 				{Name: "height", Type: "string", Default: PopupDefaultHeight},
+				{Name: "over", Type: "string"},
 				{Name: "dim", Type: "int"},
 				{Name: "name", Type: "string"},
 				{Name: "cwd", Type: "string"},

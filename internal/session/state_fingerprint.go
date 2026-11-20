@@ -180,6 +180,7 @@ func StateFingerprint(s *SessionState) uint64 {
 		flag(w.Popup)
 		str(w.PopupWidth)
 		str(w.PopupHeight)
+		str(w.PopupOver)
 		flag(w.PopupDim != nil)
 		if w.PopupDim != nil {
 			num(w.PopupDim.Percent)

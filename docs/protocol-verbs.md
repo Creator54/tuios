@@ -3868,6 +3868,7 @@ Open a popup: a floating pane that runs one command and closes when the command 
 | `command` | []string | yes |  | Argv to run in the popup. No shell parses it, so nothing needs quoting. The popup closes when the program exits. |
 | `width` | string |  | `80%` | Popup width, in cells ("60") or as a share of the pane region ("60%"). |
 | `height` | string |  | `60%` | Popup height, in cells ("20") or as a share of the pane region ("50%"). |
+| `over` | string |  |  | A window (name, index or ID) the popup covers exactly, in place of width and height. A client that does not show that window centres the popup. |
 | `dim` | int |  |  | Percent to dim the screen behind this popup, 0 to 90. Omit to inherit appearance.popup_dim (default 0); explicit 0 disables it. Scratch panes are unchanged. |
 | `name` | string |  |  | Name for the popup. Omit to use the program's title. |
 | `cwd` | string |  |  | Directory to run the command in. Omit to inherit the daemon's. |

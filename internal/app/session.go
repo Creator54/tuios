@@ -84,6 +84,7 @@ func (m *OS) BuildSessionState() *session.SessionState {
 			Popup:        w.IsPopup,
 			PopupWidth:   w.PopupWidth,
 			PopupHeight:  w.PopupHeight,
+			PopupOver:    w.PopupOver,
 			PopupDim:     w.PopupDim,
 			Scratch:      w.IsScratch,
 			ScratchName:  w.ScratchName,
@@ -869,6 +870,7 @@ func (m *OS) updateWindowFromState(w *terminal.Window, ws *session.WindowState) 
 	w.Kind, w.URI = ws.Kind, ws.URI
 	w.PopupWidth = ws.PopupWidth
 	w.PopupHeight = ws.PopupHeight
+	w.PopupOver = ws.PopupOver
 	w.PopupDim = ws.PopupDim
 	w.PreZoomX = ws.PreZoomX
 	w.PreZoomY = ws.PreZoomY
@@ -940,6 +942,7 @@ func adoptWindowState(window *terminal.Window, ws session.WindowState) {
 	window.Kind, window.URI = ws.Kind, ws.URI
 	window.PopupWidth = ws.PopupWidth
 	window.PopupHeight = ws.PopupHeight
+	window.PopupOver = ws.PopupOver
 	window.PopupDim = ws.PopupDim
 	window.PreZoomX = ws.PreZoomX
 	window.PreZoomY = ws.PreZoomY

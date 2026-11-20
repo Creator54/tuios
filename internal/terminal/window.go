@@ -270,6 +270,9 @@ type Window struct {
 
 	PopupWidth  string
 	PopupHeight string
+	// PopupOver is the id of the window the popup covers. See
+	// session.WindowState.PopupOver.
+	PopupOver string
 	// PopupDim is nil to inherit the popup or modal dim, or an explicit override.
 	PopupDim *config.PopupDim
 	// Cell dimensions in pixels (for TIOCGWINSZ pixel reporting to child processes)
