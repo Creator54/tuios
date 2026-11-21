@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime/debug"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -113,6 +114,36 @@ func (w *Window) IconName() string {
 // SetIconName records the name OSC 1 gave.
 func (w *Window) SetIconName(n string) { w.iconName.Store(&n) }
 
+// GuestPointer is the pointer shape the program in the pane asked for with
+// OSC 22, or "" when it asked for none or for the default.
+func (w *Window) GuestPointer() string {
+	if p := w.guestPointer.Load(); p != nil {
+		return *p
+	}
+	return ""
+}
+
+// SetGuestPointer records an OSC 22 body ("22;crosshair"). Only a CSS cursor
+// name tuios knows is kept: the shape is written to the host terminal, so it
+// must not carry bytes a program chose.
+func (w *Window) SetGuestPointer(data []byte) {
+	shape := strings.TrimPrefix(string(data), "22;")
+	if shape == "default" || !guestPointerShapes[shape] {
+		shape = ""
+	}
+	w.guestPointer.Store(&shape)
+}
+
+var guestPointerShapes = map[string]bool{
+	"default": true, "pointer": true, "text": true, "crosshair": true, "cell": true,
+	"move": true, "grab": true, "grabbing": true, "copy": true, "alias": true,
+	"not-allowed": true, "no-drop": true, "help": true, "wait": true, "progress": true,
+	"zoom-in": true, "zoom-out": true, "vertical-text": true,
+	"ew-resize": true, "ns-resize": true, "nesw-resize": true, "nwse-resize": true,
+	"e-resize": true, "w-resize": true, "n-resize": true, "s-resize": true,
+	"ne-resize": true, "nw-resize": true, "se-resize": true, "sw-resize": true,
+}
+
 // IsAltScreen reports whether the application is using the alternate screen buffer.
 func (w *Window) IsAltScreen() bool { return w.isAltScreen.Load() }
 
@@ -130,6 +161,7 @@ type Window struct {
 
 	title         atomic.Pointer[string]
 	iconName      atomic.Pointer[string]
+	guestPointer  atomic.Pointer[string]
 	geomSnap      atomic.Pointer[GeometrySnapshot]
 	CustomName    string // User-defined window name
 	Width         int
@@ -696,6 +728,10 @@ func newWindowBase(id, title string, x, y, width, height, z int, ptyDataChan cha
 		AltScreen: func(enabled bool) {
 			if !window.suppressCallbacks.Load() {
 				window.SetAltScreen(enabled)
+				if !enabled {
+					// A program that set a pointer shape is gone with its screen.
+					window.SetGuestPointer(nil)
+				}
 				if !enabled && window.NvimNavResetFunc != nil {
 					window.NvimNavResetFunc()
 				}
@@ -736,6 +772,10 @@ func newWindowBase(id, title string, x, y, width, height, z int, ptyDataChan cha
 			}
 		},
 		PrivateOSC: func(cmd int, data []byte) {
+			if cmd == 22 {
+				window.SetGuestPointer(data)
+				return
+			}
 			if cmd == dnd.Code {
 				if window.DnDFunc != nil {
 					if dnd, ok := dnd.Parse(data); ok {

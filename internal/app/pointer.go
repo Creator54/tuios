@@ -2,6 +2,8 @@ package app
 
 import (
 	"fmt"
+
+	"github.com/Gaurav-Gosain/tuios/internal/terminal"
 )
 
 // PointerShape represents a CSS cursor shape name for OSC 22.
@@ -101,7 +103,7 @@ func (m *OS) UpdatePointerForPosition(x, y int) {
 
 	borderOff := win.BorderOffset()
 	if borderOff == 0 {
-		m.SetPointerShape(PointerDefault)
+		m.setContentPointer(win)
 		return
 	}
 
@@ -134,5 +136,17 @@ func (m *OS) UpdatePointerForPosition(x, y int) {
 		return
 	}
 
+	m.setContentPointer(win)
+}
+
+// setContentPointer shows, over a pane's content, the shape its program asked
+// for (OSC 22), so a program that draws its own UI, such as a browser in the
+// pane, can show a crosshair or a text beam the way it would in a terminal of
+// its own.
+func (m *OS) setContentPointer(win *terminal.Window) {
+	if shape := win.GuestPointer(); shape != "" {
+		m.SetPointerShape(PointerShape(shape))
+		return
+	}
 	m.SetPointerShape(PointerDefault)
 }
