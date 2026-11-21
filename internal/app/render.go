@@ -451,13 +451,25 @@ func (m *OS) zenBordersHidden(isFocused bool) bool {
 func (m *OS) soleVisibleWindow() bool {
 	n := 0
 	for _, w := range m.Windows {
-		if w.Workspace == m.CurrentWorkspace && !w.Minimized {
+		if w.Workspace == m.CurrentWorkspace && !w.Minimized && !m.coversShownWindow(w) {
 			if n++; n > 1 {
 				return false
 			}
 		}
 	}
 	return n == 1
+}
+
+func (m *OS) coversShownWindow(w *terminal.Window) bool {
+	if w.PopupOver == "" {
+		return false
+	}
+	for _, t := range m.Windows {
+		if t != w && t.ID == w.PopupOver && !t.Minimized && t.Workspace == w.Workspace {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *OS) pointerRecentlyMoved() bool {

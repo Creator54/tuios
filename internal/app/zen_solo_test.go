@@ -27,6 +27,16 @@ func TestZenSoloHidesTheOnlyPanesFrame(t *testing.T) {
 		t.Fatal("an unfocused pane kept its frame")
 	}
 
+	b.PopupOver = "a"
+	if !m.zenBordersHidden(true) {
+		t.Fatal("a popup over the only pane counted as a second pane on screen")
+	}
+	b.PopupOver = "gone"
+	if m.zenBordersHidden(true) {
+		t.Fatal("a popup over no shown pane did not count as a second pane")
+	}
+	b.PopupOver = ""
+
 	b.Minimized = true
 	if !m.zenBordersHidden(true) {
 		t.Fatal("a minimized pane counted as a second pane on screen")
