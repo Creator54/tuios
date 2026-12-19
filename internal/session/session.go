@@ -4644,6 +4644,10 @@ func (s *Session) setUpPaneTerminal(pty *PTY, terminal vt.Terminal) vt.Callbacks
 		}
 		if response := kittyAnimationRefusal(cmd, remotePane, pty.owner().kittyAnimation.Load()); response != nil {
 			terminal.WriteResponse(response)
+		} else if !remotePane && vt.IsKittyAnimationAction(cmd.Action) && cmd.Quiet == 0 && pty.owner().kittyAnimation.Load() {
+			// Match a=T and a=q: the daemon answers in order when the host supports frame edits,
+			// since clientAnswersKittyCommand suppresses the client-side reply in daemon panes.
+			terminal.WriteResponse(vt.BuildKittyResponse(true, cmd.ImageID, ""))
 		}
 		at := kittyReplayPosOf(terminal)
 		if cmd.Placeholder {
