@@ -157,7 +157,7 @@ func (kp *KittyPassthrough) forwardAnimation(cmd *vt.KittyCommand, rawData []byt
 	kp.forgetBitmaps(windowID, 0)
 	kp.pendingOutput = append(kp.pendingOutput, out...)
 
-	if cmd.Action == vt.KittyActionFrame && kp.editShowsAtOnce(windowID, hostID) {
+	if cmd.Quiet == 0 || (cmd.Action == vt.KittyActionFrame && kp.editShowsAtOnce(windowID, hostID)) {
 		kp.flushToHost()
 	}
 }
