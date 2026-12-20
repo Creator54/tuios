@@ -1038,3 +1038,43 @@ func statOf(t *testing.T, path string) os.FileInfo {
 	}
 	return info
 }
+
+func TestAnimationQuietZeroStaysInSyncOrder(t *testing.T) {
+	withAnimatingHost(t)
+	var host bytes.Buffer
+	kp := newDamagePassthrough(t)
+	kp.hostOut = &host
+
+	open, serial := true, uint64(1)
+	kp.SetGuestSyncProbe("win", func() (bool, uint64) { return open, serial })
+
+	forward := func(raw string) {
+		cmd, err := vt.ParseKittyCommand([]byte(raw[3 : len(raw)-2]))
+		if err != nil || cmd == nil {
+			t.Fatalf("invalid command %q", raw)
+		}
+		kp.ForwardCommand(cmd, []byte(raw), "win", 0, 0, 57, 31, 0, 0, 0, 0, 0, true, nil)
+	}
+
+	forward("\x1b_Ga=d,d=A,q=2\x1b\\")
+	forward("\x1b_Ga=t,t=d,f=32,s=1,v=1,i=3,q=2;AAAA\x1b\\")
+	forward("\x1b_Ga=f,t=d,f=32,s=1,v=1,i=3,r=2,q=0;BBBB\x1b\\")
+
+	if host.Len() != 0 {
+		t.Fatalf("a=f,q=0 flushed out of order before held transmit: host got %q", host.String())
+	}
+
+	open = false
+	kp.RefreshAllPlacements(func() map[string]*WindowPositionInfo {
+		return map[string]*WindowPositionInfo{
+			"win": {Width: 57, Height: 31, ContentWidth: 57, ContentHeight: 31, Visible: true, IsAltScreen: true},
+		}
+	})
+	kp.flushToHost()
+	out := host.String()
+	tIdx := strings.Index(out, "a=t,")
+	fIdx := strings.Index(out, "a=f,")
+	if tIdx < 0 || fIdx < 0 || fIdx < tIdx {
+		t.Fatalf("expected transmit before frame edit after sync close, got %q", out)
+	}
+}

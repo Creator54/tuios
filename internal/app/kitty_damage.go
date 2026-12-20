@@ -157,19 +157,27 @@ func (kp *KittyPassthrough) forwardAnimation(cmd *vt.KittyCommand, rawData []byt
 	kp.forgetBitmaps(windowID, 0)
 	kp.pendingOutput = append(kp.pendingOutput, out...)
 
-	if cmd.Quiet == 0 || (cmd.Action == vt.KittyActionFrame && kp.editShowsAtOnce(windowID, hostID)) {
+	if !kp.windowInSyncUpdate(windowID) &&
+		(cmd.Quiet == 0 || (cmd.Action == vt.KittyActionFrame && kp.editShowsAtOnce(windowID, hostID))) {
 		kp.flushToHost()
 	}
 }
 
-func (kp *KittyPassthrough) editShowsAtOnce(windowID string, hostID uint32) bool {
-	if hostID == 0 || kp.hostOut == nil || kp.held[windowID] != nil {
-		return false
+func (kp *KittyPassthrough) windowInSyncUpdate(windowID string) bool {
+	if kp.held[windowID] != nil {
+		return true
 	}
 	if probe := kp.syncProbes[windowID]; probe != nil {
 		if open, _ := probe(); open {
-			return false
+			return true
 		}
+	}
+	return false
+}
+
+func (kp *KittyPassthrough) editShowsAtOnce(windowID string, hostID uint32) bool {
+	if hostID == 0 || kp.hostOut == nil || kp.windowInSyncUpdate(windowID) {
+		return false
 	}
 	p := kp.placements[windowID][imageKey(hostID)]
 	return p != nil && !p.Hidden && !p.DataDirty && p.PlacementID != 0
