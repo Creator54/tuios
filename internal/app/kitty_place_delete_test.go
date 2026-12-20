@@ -1,6 +1,8 @@
 package app
 
 import (
+	"bytes"
+	"fmt"
 	"os"
 	"testing"
 
@@ -65,6 +67,54 @@ func TestForwardPlaceKeyedByHostID(t *testing.T) {
 
 	if remaining != 0 {
 		t.Errorf("BUG: delete-by-id left %d stale placement(s); RefreshAllPlacements would re-emit a=p forever", remaining)
+	}
+}
+
+// Frame deletion during Awrit's resize cleanup must not erase the replacement
+// canvas or a neighbouring pane. This wire regression catches the delete
+// dispatcher's fallback, which the text-only E2E host cannot see.
+func TestFrameDeleteKeepsReplacementAndNeighbour(t *testing.T) {
+	for _, target := range []vt.KittyDeleteTarget{vt.KittyDeleteFrames, vt.KittyDeleteFramesFree} {
+		t.Run(string(target), func(t *testing.T) {
+			kp := newTestKittyPassthrough(t)
+			forward := func(window, raw string) {
+				cmd, err := vt.ParseKittyCommand([]byte(raw[3 : len(raw)-2]))
+				if err != nil || cmd == nil {
+					t.Fatalf("invalid command %q", raw)
+				}
+				kp.ForwardCommand(cmd, []byte(raw), window, 0, 0, 80, 24, 0, 0, 0, 0, 0, false, nil)
+			}
+			forward("pane-a", "\x1b_Ga=p,i=1,c=10,r=5\x1b\\")
+			forward("pane-b", "\x1b_Ga=p,i=1,c=10,r=5\x1b\\")
+			if len(kp.placements["pane-a"]) != 1 || len(kp.placements["pane-b"]) != 1 {
+				t.Fatal("initial canvases not placed")
+			}
+			oldHost := kp.imageIDMap["pane-a"][1]
+			forward("pane-a", "\x1b_Ga=d,d=A\x1b\\")
+			forward("pane-a", "\x1b_Ga=p,i=2,c=10,r=5\x1b\\")
+			kp.pendingOutput = nil
+			forward("pane-a", fmt.Sprintf("\x1b_Ga=d,d=%c,i=1,r=2,q=2\x1b\\", target))
+			if len(kp.placements["pane-a"]) != 1 || len(kp.placements["pane-b"]) != 1 {
+				t.Fatalf("frame cleanup erased a canvas: A=%d B=%d", len(kp.placements["pane-a"]), len(kp.placements["pane-b"]))
+			}
+			// d=A already freed the old image: do not allocate a new host ID
+			// merely to delete a frame on an image that no longer exists.
+			if len(kp.pendingOutput) != 0 || kp.imageIDMap["pane-a"][1] != 0 {
+				t.Fatalf("deleted image %d was resurrected: %q", oldHost, kp.pendingOutput)
+			}
+			// A frame delete of the current image is forwarded byte-for-byte
+			// except for the pane-local image ID; its placement stays put.
+			currentHost := kp.imageIDMap["pane-a"][2]
+			kp.lastFrameHash["pane-a"] = map[uint32]uint32{currentHost: 123}
+			forward("pane-a", fmt.Sprintf("\x1b_Ga=d,d=%c,i=2,r=2,q=2\x1b\\", target))
+			want := fmt.Sprintf("\x1b_Ga=d,d=%c,i=%d,r=2,q=2\x1b\\", target, currentHost)
+			if len(kp.lastFrameHash["pane-a"]) != 0 {
+				t.Fatal("frame deletion kept stale retransmission hashes")
+			}
+			if !bytes.Equal(kp.pendingOutput, []byte(want)) || len(kp.placements["pane-a"]) != 1 {
+				t.Fatalf("frame delete = %q, want %q with placement kept", kp.pendingOutput, want)
+			}
+		})
 	}
 }
 

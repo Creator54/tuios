@@ -176,7 +176,7 @@ func (kp *KittyPassthrough) ForwardCommand(
 
 	case vt.KittyActionDelete:
 		kittyPassthroughLog("ForwardCommand: handling DELETE, d=%c, imageID=%d", cmd.Delete, cmd.ImageID)
-		kp.forwardDelete(cmd, windowID)
+		kp.forwardDelete(cmd, windowID, rawData)
 
 	case vt.KittyActionFrame, vt.KittyActionAnimation, vt.KittyActionCompose:
 		kittyPassthroughLog("ForwardCommand: handling ANIMATION action=%c", cmd.Action)
@@ -1348,12 +1348,20 @@ func (kp *KittyPassthrough) deleteAllWindowPlacements(windowID string) {
 	kp.forgetBitmaps(windowID, 0)
 }
 
-func (kp *KittyPassthrough) forwardDelete(cmd *vt.KittyCommand, windowID string) {
+func (kp *KittyPassthrough) forwardDelete(cmd *vt.KittyCommand, windowID string, rawData []byte) {
 	kittyPassthroughLog("forwardDelete: delete=%c, imageID=%d, windowID=%s", cmd.Delete, cmd.ImageID, windowID[:min(8, len(windowID))])
 
 	kp.forgetBitmaps(windowID, 0)
 
 	switch cmd.Delete {
+	case vt.KittyDeleteFrames, vt.KittyDeleteFramesFree:
+		// Frame cleanup is not a placement delete. In particular, a resize
+		// may have installed a new canvas before freeing the old frames.
+		if hostID, ok := kp.imageIDMap[windowID][cmd.ImageID]; ok {
+			kp.forgetFrameHashes(windowID)
+			kp.pendingOutput = append(kp.pendingOutput, rewriteKittyImageID(rawData, hostID)...)
+		}
+
 	case vt.KittyDeleteAll, 0:
 		kp.deleteAllWindowPlacements(windowID)
 

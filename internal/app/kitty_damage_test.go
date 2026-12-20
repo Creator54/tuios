@@ -809,7 +809,7 @@ func TestForgetBitmapsAfterDeleteForcesFullFrame(t *testing.T) {
 		Action:  vt.KittyActionDelete,
 		Delete:  vt.KittyDeleteByID,
 		ImageID: guestID,
-	}, "win")
+	}, "win", nil)
 
 	if entry := kp.bitmapCacheFor("win", 5); entry != nil {
 		t.Fatal("cached bitmap survived a delete")
