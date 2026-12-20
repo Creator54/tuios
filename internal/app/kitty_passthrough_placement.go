@@ -212,8 +212,9 @@ func (kp *KittyPassthrough) RefreshAllPlacements(getAllWindows func() map[string
 
 			relativeY := p.AbsoluteLine - viewportTop
 
+			imageCols := max(p.ImageCols, p.Cols)
 			fullImageBottom := relativeY + p.Rows
-			fullImageRight := p.GuestX + p.Cols
+			fullImageRight := p.GuestX + imageCols
 
 			anyPartVisible := info.Visible &&
 				relativeY < viewportHeight && fullImageBottom > 0 &&
@@ -234,7 +235,7 @@ func (kp *KittyPassthrough) RefreshAllPlacements(getAllWindows func() map[string
 			if maxShowableRows <= 0 {
 				maxShowableRows = 1
 			}
-			maxShowableCols := p.Cols
+			maxShowableCols := imageCols
 			if fullImageRight > viewportWidth {
 				maxShowableCols = viewportWidth - p.GuestX
 				if maxShowableCols <= 0 {
@@ -584,7 +585,8 @@ func (kp *KittyPassthrough) placeOne(p *PassthroughPlacement) {
 		p.HostImageID, p.HostX, p.HostY, p.Rows, p.Cols, p.ClipTop, p.ClipBottom, visibleRows,
 		p.SourceX, p.SourceY, p.SourceWidth, p.SourceHeight, cellHeight)
 
-	visibleCols := p.Cols
+	imageCols := max(p.ImageCols, p.Cols)
+	visibleCols := imageCols
 	if p.MaxShowableCols > 0 && p.MaxShowableCols < visibleCols {
 		visibleCols = p.MaxShowableCols
 	}
@@ -595,10 +597,6 @@ func (kp *KittyPassthrough) placeOne(p *PassthroughPlacement) {
 		fmt.Fprintf(&buf, ",r=%d", visibleRows)
 	}
 
-	imageCols := p.ImageCols
-	if imageCols <= 0 {
-		imageCols = p.Cols
-	}
 	isClipping := p.ClipTop > 0 || p.ClipBottom > 0 || p.ClipLeft > 0 ||
 		visibleCols < imageCols || visibleRows < p.Rows
 	spanW := sourceSpan(p.ImagePixelWidth, p.SourceX, p.SourceWidth)

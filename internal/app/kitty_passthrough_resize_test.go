@@ -170,3 +170,34 @@ func TestPlacementStableAcrossStreamedFrames(t *testing.T) {
 		}
 	}
 }
+
+// TestWideFrameAfterResizeUnclampsInRefresh reproduces the stale-geometry race
+// after a sibling pane closes: the guest receives SIGWINCH and transmits a
+// 57-col canvas while ForwardCommand still sees the pre-resize 27-col geometry.
+// RefreshAllPlacements must un-clamp back to the full 57 cols once the pane
+// geometry catches up instead of leaving the right half clipped forever.
+func TestWideFrameAfterResizeUnclampsInRefresh(t *testing.T) {
+	_, em, info, refresh := placementHarness(t, 29, 17, 1) // inner 27x15
+	_ = refresh()
+
+	// Sibling closed: guest already drew a 57x15 frame (570x300 px at 10x20 cells),
+	// while ForwardCommand still sees the stale 27x15 snapshot from placementHarness.
+	streamBrowserFrame(em, 2, 57*10, 15*20)
+
+	// Next render tick reports the real 57x15 content area.
+	info.Width = 59
+	info.Height = 17
+	info.ContentWidth = 57
+	info.ContentHeight = 15
+	info.ScreenWidth = 120
+	info.ScreenHeight = 40
+
+	out := refresh()
+	got := lastPlacement(out)
+	if !strings.Contains(got, ",c=57,") {
+		t.Fatalf("wide frame stayed clipped after pane grew to 57 cols: got %q (full=%q)", got, out)
+	}
+	if strings.Contains(got, ",w=") {
+		t.Fatalf("unclipped 57-col frame must not emit horizontal source crop: got %q", got)
+	}
+}
